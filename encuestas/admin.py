@@ -1,3 +1,28 @@
 from django.contrib import admin
 
-# Register your models here.
+from .models import (
+    Auditoria,
+    Categoria,
+    Encuesta,
+    Invitacion,
+    Opcion,
+    Participacion,
+    PerfilUsuario,
+    Pregunta,
+    Respuesta,
+    RespuestaOpcion,
+)
+
+
+admin.site.register([
+    Auditoria,
+    Categoria,
+    Encuesta,
+    Invitacion,
+    Opcion,
+    Participacion,
+    PerfilUsuario,
+    Pregunta,
+    Respuesta,
+    RespuestaOpcion,
+])
