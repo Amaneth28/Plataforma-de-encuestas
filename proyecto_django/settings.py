@@ -11,10 +11,14 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 
 from pathlib import Path
-from decouple import config
+from decouple import Config, RepositoryEnv
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
+
+# Si existe, la configuracion local tiene prioridad sobre la version de Git.
+local_env = BASE_DIR / '.env.local'
+config = Config(RepositoryEnv(local_env if local_env.is_file() else BASE_DIR / '.env'))
 
 
 # Quick-start development settings - unsuitable for production
