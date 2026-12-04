@@ -1,0 +1,14 @@
+{% extends 'encuestas/base.html' %}
+
+{% block title %}Crear cuenta - Plataforma de Encuestas{% endblock %}
+
+{% block content %}
+<div class="mx-auto" style="max-width: 28rem;">
+    <h1 class="mb-3">Crear cuenta</h1>
+    <form method="post" action="{% url 'registro' %}">
+        {% csrf_token %}
+        {{ formulario.as_p }}
+        <button type="submit" class="btn btn-primary">Registrarse</button>
+    </form>
+</div>
+{% endblock %}

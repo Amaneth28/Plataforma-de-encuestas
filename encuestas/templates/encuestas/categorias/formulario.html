@@ -1,0 +1,13 @@
+{% extends 'encuestas/base.html' %}
+
+{% block title %}{{ titulo }} - Plataforma de Encuestas{% endblock %}
+
+{% block content %}
+<h1>{{ titulo }}</h1>
+<form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button class="btn btn-primary" type="submit">Guardar</button>
+    <a class="btn btn-outline-secondary" href="{% url 'lista_categorias' %}">Volver al listado</a>
+</form>
+{% endblock %}

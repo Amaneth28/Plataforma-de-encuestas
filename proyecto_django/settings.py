@@ -25,7 +25,7 @@ SECRET_KEY = config('SECRET_KEY')
 
 # SECURITY WARNING: don't run with debug turned on in production!
 # DEBUG en False permite que Django muestre las páginas de error personalizadas.
-DEBUG = config('DEBUG', cast=bool)
+DEBUG = config('DEBUG', default=False, cast=bool)
 
 
 # Direcciones permitidas para acceder al proyecto durante las pruebas locales.
@@ -46,6 +46,7 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     # Django REST Framework
     'rest_framework',
+    'cuentas',
     'encuestas',
 ]
 
@@ -102,6 +103,11 @@ DATABASES = {
 # Password validation
 # https://docs.djangoproject.com/en/6.1/ref/settings/#auth-password-validators
 
+AUTH_USER_MODEL = 'cuentas.User'
+LOGIN_URL = 'login'
+LOGIN_REDIRECT_URL = 'inicio'
+LOGOUT_REDIRECT_URL = 'inicio'
+
 AUTH_PASSWORD_VALIDATORS = [
     {
         'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator',
@@ -144,8 +150,23 @@ STATICFILES_DIRS = [
 # Email
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
 
+_smtp_host = config('EMAIL_HOST', default='')
+DEFAULT_FROM_EMAIL = config('DEFAULT_FROM_EMAIL', default='encuestas@localhost')
+
 MAILERS = {
     'default': {
         'BACKEND': 'django.core.mail.backends.console.EmailBackend',
     },
 }
+
+if _smtp_host:
+    MAILERS['default'] = {
+        'BACKEND': 'django.core.mail.backends.smtp.EmailBackend',
+        'OPTIONS': {
+            'host': _smtp_host,
+            'port': config('EMAIL_PORT', default=587, cast=int),
+            'username': config('EMAIL_HOST_USER', default=''),
+            'password': config('EMAIL_HOST_PASSWORD', default=''),
+            'use_tls': config('EMAIL_USE_TLS', default=True, cast=bool),
+        },
+    }

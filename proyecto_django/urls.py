@@ -15,18 +15,22 @@ Including another URLconf
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
 from django.contrib import admin
+from django.contrib.auth import views as vistas_autenticacion
 from django.urls import path, include
 from encuestas import views
 
 urlpatterns = [
     # Ruta para acceder al panel de administración de Django.
     path('admin/', admin.site.urls),
+    path('login/', vistas_autenticacion.LoginView.as_view(), name='login'),
+    path('logout/', vistas_autenticacion.LogoutView.as_view(), name='logout'),
+    path('accounts/', include('django.contrib.auth.urls')),
     
     # Ruta principal del sitio.
     # Cuando se entra a http://127.0.0.1:8000/
     # Django ejecuta la función inicio de views.py.
     path('', views.inicio, name='inicio'),
-    path('api/', include('encuestas.urls')),
+    path('', include('encuestas.urls')),
 ]
 
 # Indica a Django qué vista debe utilizar cuando ocurre un error 404. esto lo fuersa ... funcionaria igual sin el

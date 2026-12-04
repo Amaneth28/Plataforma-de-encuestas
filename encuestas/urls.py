@@ -1,3 +1,4 @@
+from django.contrib.admin.views.decorators import staff_member_required
 from django.urls import path, include
 from rest_framework import routers
 from encuestas import views
@@ -16,5 +17,10 @@ enrutador.register(r'invitaciones', views.VistaInvitacion)
 enrutador.register(r'auditorias', views.VistaAuditoria)
 
 urlpatterns = [
-    path('', include(enrutador.urls))
+    path('registro/', views.registro, name='registro'),
+    path('api/', include(enrutador.urls)),
+    path('categorias/', staff_member_required(views.VistaListaCategorias.as_view(), login_url='login'), name='lista_categorias'),
+    path('categorias/crear/', staff_member_required(views.VistaCrearCategoria.as_view(), login_url='login'), name='crear_categoria'),
+    path('categorias/<int:pk>/editar/', staff_member_required(views.VistaEditarCategoria.as_view(), login_url='login'), name='editar_categoria'),
+    path('categorias/<int:pk>/estado/', staff_member_required(views.VistaCambiarEstadoCategoria.as_view(), login_url='login'), name='cambiar_estado_categoria'),
 ]

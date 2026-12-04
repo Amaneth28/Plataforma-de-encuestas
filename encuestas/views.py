@@ -1,6 +1,13 @@
-from django.shortcuts import render
+from django.contrib.auth import login as iniciar_sesion
+from django.db import transaction
+from django.shortcuts import redirect, render
+from django.urls import reverse_lazy
+from django.views.generic import CreateView, ListView, UpdateView
 from rest_framework import permissions, viewsets
 
+from .permissions import LecturaPublicaEscrituraStaff
+
+from .forms import FormularioCategoria, FormularioEstadoCategoria, FormularioRegistro
 from .models import Categoria
 from .models import Encuesta
 from .models import Pregunta
@@ -38,24 +45,28 @@ def error_404(request, exception):
 
 # Vista para las categorías de encuestas.
 class CategoriaViewSet(viewsets.ModelViewSet):
+    permission_classes = [LecturaPublicaEscrituraStaff]
     queryset = Categoria.objects.all()
     serializer_class = CategoriaSerializer
 
 
 # Vista para las encuestas.
 class EncuestaViewSet(viewsets.ModelViewSet):
+    permission_classes = [LecturaPublicaEscrituraStaff]
     queryset = Encuesta.objects.all()
     serializer_class = EncuestaSerializer
 
 
 # Vista para las preguntas.
 class PreguntaViewSet(viewsets.ModelViewSet):
+    permission_classes = [LecturaPublicaEscrituraStaff]
     queryset = Pregunta.objects.all()
     serializer_class = PreguntaSerializer
 
 
 # Vista para las opciones de respuesta.
 class OpcionViewSet(viewsets.ModelViewSet):
+    permission_classes = [LecturaPublicaEscrituraStaff]
     queryset = Opcion.objects.all()
     serializer_class = OpcionSerializer
 
@@ -94,3 +105,53 @@ class VistaAuditoria(viewsets.ModelViewSet):
     queryset = Auditoria.objects.all()
     serializer_class = AuditoriaSerializer
     permission_classes = [permissions.IsAdminUser]
+
+
+class VistaListaCategorias(ListView):
+    model = Categoria
+    template_name = "encuestas/categorias/lista.html"
+    context_object_name = "categorias"
+    ordering = ("nombre",)
+
+
+class VistaCrearCategoria(CreateView):
+    model = Categoria
+    form_class = FormularioCategoria
+    template_name = "encuestas/categorias/formulario.html"
+    success_url = reverse_lazy("lista_categorias")
+    extra_context = {"titulo": "Crear categoría"}
+
+
+class VistaEditarCategoria(UpdateView):
+    model = Categoria
+    form_class = FormularioCategoria
+    template_name = "encuestas/categorias/formulario.html"
+    success_url = reverse_lazy("lista_categorias")
+    extra_context = {"titulo": "Editar categoría"}
+
+
+class VistaCambiarEstadoCategoria(UpdateView):
+    model = Categoria
+    form_class = FormularioEstadoCategoria
+    template_name = "encuestas/categorias/formulario.html"
+    success_url = reverse_lazy("lista_categorias")
+    extra_context = {"titulo": "Cambiar estado de categoría"}
+    http_method_names = ["post"]
+
+
+def registro(request):
+    if request.user.is_authenticated:
+        return redirect("inicio")
+
+    formulario = FormularioRegistro(request.POST if request.method == "POST" else None)
+    if request.method == "POST" and formulario.is_valid():
+        with transaction.atomic():
+            usuario = formulario.save()
+            PerfilUsuario.objects.create(
+                usuario=usuario,
+                telefono=formulario.cleaned_data["telefono"],
+            )
+        iniciar_sesion(request, usuario)
+        return redirect("inicio")
+
+    return render(request, "registration/registro.html", {"formulario": formulario})
