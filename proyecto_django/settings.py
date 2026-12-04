@@ -11,7 +11,7 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 
 from pathlib import Path
-from decouple import config
+from decouple import UndefinedValueError, config
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -83,14 +83,21 @@ WSGI_APPLICATION = 'proyecto_django.wsgi.application'
 # Database
 # Configuración de MySQL mediante variables de entorno
 
+def database_config(name):
+    try:
+        return config(f'DB_{name}')
+    except UndefinedValueError:
+        return config(name)
+
+
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.mysql',
-        'NAME': config('NAME'),
-        'USER': config('USER'),
-        'PASSWORD': config('PASSWORD'),
-        'HOST': config('HOST'),
-        'PORT': config('PORT'),
+        'NAME': database_config('NAME'),
+        'USER': database_config('USER'),
+        'PASSWORD': database_config('PASSWORD'),
+        'HOST': database_config('HOST'),
+        'PORT': database_config('PORT'),
 
         # Activar el modo estricto de MySQL
         'OPTIONS': {

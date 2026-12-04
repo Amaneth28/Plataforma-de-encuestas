@@ -6,7 +6,7 @@ Proyecto Django con administración, API REST y gestión web de encuestas.
 
 1. Crea y activa el entorno con `python -m venv Ambiente` y `.\Ambiente\Scripts\Activate.ps1`.
 2. Instala las dependencias con `python -m pip install -r requirements.txt`.
-3. En MariaDB o MySQL, ejecuta `sql/01_crear_bd.sql` y luego `sql/02_crear_usuario.sql`, reemplazando el marcador de contraseña en el segundo script. Copia `.env.example` a `.env` e indica la contraseña, el puerto de tu servidor y una clave Django propia.
+3. En una instancia local de MariaDB o MySQL, ejecuta como administrador `sql/01_crear_bd.sql`, `sql/02_crear_usuario.sql` y `sql/03_asignar_permisos.sql`, en ese orden. El `.env` incluido ya coincide con los scripts y usa el puerto 3306. Si tu servidor usa otro puerto, modifica `DB_PORT`.
 4. Para una base nueva, ejecuta `python manage.py migrate` y `python manage.py loaddata categorias`.
 5. Crea un administrador con `python manage.py createsuperuser` y agrega los grupos necesarios desde `/admin/`.
 6. Para una demostración local con `DEBUG=False`, inicia el servidor con `python manage.py runserver --insecure`.
@@ -28,4 +28,4 @@ En local, el enlace se imprime en la consola del servidor. Para enviar correos, 
 - Las categorías también se pueden desactivar y reactivar desde su listado. Las confirmaciones muestran cuándo se afectan registros relacionados.
 - **Auditoría:** se ofrecen listado y detalle. Se omiten creación, edición y eliminación en el panel web para separar la administración cotidiana de la gestión de eventos de auditoría. El administrador de Django y los endpoints administrativos preexistentes conservan sus permisos.
 - **Cuentas de autenticación:** se crean desde el registro de Django y se administran en `/admin/` mediante `UserAdmin`. El panel tiene un CRUD separado para `PerfilUsuario`. Se evita duplicar formularios para contraseñas, permisos y grupos.
-- El repositorio incluye `.env.example`; el entorno real se mantiene en `.env` sin versionar.
+- El `.env` versionado contiene credenciales públicas exclusivas para la revisión local. Para otros entornos, usa `.env.example` como guía y define credenciales propias en variables de entorno.

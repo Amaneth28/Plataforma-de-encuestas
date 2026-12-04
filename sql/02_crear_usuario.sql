@@ -1,14 +1,3 @@
--- Usuario de la aplicación y permisos sobre la base de datos.
-
-CREATE USER IF NOT EXISTS 'encuestas_user'@'%'
-IDENTIFIED BY 'REEMPLAZAR_ANTES_DE_EJECUTAR';
-
--- 3. ASIGNAR PERMISOS
-
-GRANT ALL PRIVILEGES
-ON plataforma_encuestas.*
-TO 'encuestas_user'@'%';
-
--- 4. APLICAR PERMISOS
-
-FLUSH PRIVILEGES;
+-- Cuenta local para la revisión. La contraseña coincide con el .env de entrega.
+CREATE USER IF NOT EXISTS 'encuestas_revision'@'127.0.0.1'
+IDENTIFIED BY 'Encuestas-Revision-Local!2026';
