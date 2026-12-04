@@ -1,0 +1,19 @@
+{% extends "encuestas/base.html" %}
+{% block title %}{{ object }} - {{ recurso.nombre }}{% endblock %}
+{% block content %}
+<p class="text-secondary mb-1">{{ recurso.nombre }}</p>
+<h1>{{ object }}</h1>
+<dl class="row mt-4">
+    {% for etiqueta, valor in datos %}
+    <dt class="col-sm-4">{{ etiqueta|capfirst }}</dt>
+    <dd class="col-sm-8">{{ valor|default_if_none:"—"|linebreaksbr }}</dd>
+    {% endfor %}
+</dl>
+<div class="d-flex flex-wrap gap-2">
+    <a class="btn btn-outline-secondary" href="{{ ruta_lista }}">Volver al listado</a>
+    {% if nombre_editar %}
+    <a class="btn btn-primary" href="{% url nombre_editar object.pk %}">Editar</a>
+    <a class="btn btn-outline-danger" href="{% url nombre_eliminar object.pk %}">Eliminar</a>
+    {% endif %}
+</div>
+{% endblock %}

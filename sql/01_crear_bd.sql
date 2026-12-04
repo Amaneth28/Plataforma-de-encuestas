@@ -5,18 +5,3 @@
 CREATE DATABASE IF NOT EXISTS plataforma_encuestas
 CHARACTER SET utf8mb4
 COLLATE utf8mb4_unicode_ci;
-
--- 2. CREAR USUARIO
-
-CREATE USER IF NOT EXISTS 'encuestas_user'@'%'
-IDENTIFIED BY 'REEMPLAZAR_ANTES_DE_EJECUTAR';
-
--- 3. ASIGNAR PERMISOS
-
-GRANT ALL PRIVILEGES
-ON plataforma_encuestas.*
-TO 'encuestas_user'@'%';
-
--- 4. APLICAR PERMISOS
-
-FLUSH PRIVILEGES;

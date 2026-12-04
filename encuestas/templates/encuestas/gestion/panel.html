@@ -1,0 +1,12 @@
+{% extends "encuestas/base.html" %}
+{% block title %}Gestión de encuestas{% endblock %}
+{% block content %}
+<h1 class="mb-4">Gestión de encuestas</h1>
+<div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-3">
+    {% for nombre, ruta in enlaces %}
+    <div class="col">
+        <a class="btn btn-outline-primary w-100 py-3" href="{% url ruta %}">{{ nombre }}</a>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

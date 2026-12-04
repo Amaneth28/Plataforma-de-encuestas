@@ -8,6 +8,7 @@ from rest_framework import permissions, viewsets
 from .permissions import LecturaPublicaEscrituraStaff
 
 from .forms import FormularioCategoria, FormularioEstadoCategoria, FormularioRegistro
+from .gestion import CATEGORIAS, RECURSOS
 from .models import Categoria
 from .models import Encuesta
 from .models import Pregunta
@@ -155,3 +156,9 @@ def registro(request):
         return redirect("inicio")
 
     return render(request, "registration/registro.html", {"formulario": formulario})
+
+
+def panel_gestion(request):
+    enlaces = [(CATEGORIAS.nombre, CATEGORIAS.nombre_lista)]
+    enlaces.extend((recurso.nombre, f"lista_{recurso.slug}") for recurso in RECURSOS)
+    return render(request, "encuestas/gestion/panel.html", {"enlaces": enlaces})

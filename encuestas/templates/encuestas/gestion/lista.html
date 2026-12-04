@@ -1,0 +1,30 @@
+{% extends "encuestas/base.html" %}
+{% block title %}{{ recurso.nombre }} - Plataforma de Encuestas{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+    <h1 class="mb-0">{{ recurso.nombre }}</h1>
+    {% if ruta_crear %}<a class="btn btn-primary" href="{{ ruta_crear }}">Agregar registro</a>{% endif %}
+</div>
+<div class="table-responsive">
+    <table class="table align-middle">
+        <thead><tr><th scope="col">Registro</th><th scope="col">Acciones</th></tr></thead>
+        <tbody>
+            {% for registro in object_list %}
+            <tr>
+                <th scope="row"><a href="{% url nombre_detalle registro.pk %}">{{ registro }}</a></th>
+                <td>
+                    <a class="btn btn-sm btn-outline-primary" href="{% url nombre_detalle registro.pk %}">Ver detalle</a>
+                    {% if nombre_editar %}
+                    <a class="btn btn-sm btn-outline-secondary" href="{% url nombre_editar registro.pk %}">Editar</a>
+                    <a class="btn btn-sm btn-outline-danger" href="{% url nombre_eliminar registro.pk %}">Eliminar</a>
+                    {% endif %}
+                </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="2">No hay registros.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+<a class="btn btn-outline-secondary" href="{% url 'gestion' %}">Volver al panel</a>
+{% endblock %}

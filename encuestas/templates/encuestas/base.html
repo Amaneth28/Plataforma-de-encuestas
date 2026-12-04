@@ -30,7 +30,7 @@
             </a>
             <div class="d-flex flex-wrap gap-2">
                 {% if request.user.is_staff %}
-                <a class="btn btn-outline-light" href="{% url 'lista_categorias' %}">Categorías</a>
+                <a class="btn btn-outline-light" href="{% url 'gestion' %}">Gestión</a>
                 {% endif %}
                 {% if request.user.is_authenticated %}
                 <form method="post" action="{% url 'logout' %}">

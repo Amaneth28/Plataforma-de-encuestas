@@ -24,7 +24,9 @@
                 <td>{{ categoria.descripcion }}</td>
                 <td>{{ categoria.activa|yesno:"Activa,Inactiva" }}</td>
                 <td>
-                    <a class="btn btn-sm btn-outline-primary" href="{% url 'editar_categoria' categoria.pk %}">Editar</a>
+                    <a class="btn btn-sm btn-outline-primary" href="{% url 'detalle_categorias' categoria.pk %}">Ver detalle</a>
+                    <a class="btn btn-sm btn-outline-secondary" href="{% url 'editar_categoria' categoria.pk %}">Editar</a>
+                    <a class="btn btn-sm btn-outline-danger" href="{% url 'eliminar_categorias' categoria.pk %}">Eliminar</a>
                     <form class="d-inline" method="post" action="{% url 'cambiar_estado_categoria' categoria.pk %}">
                         {% csrf_token %}
                         <button class="btn btn-sm btn-outline-secondary" name="activa" value="{{ categoria.activa|yesno:'0,1' }}">
@@ -39,4 +41,5 @@
         </tbody>
     </table>
 </div>
+<a class="btn btn-outline-secondary" href="{% url 'gestion' %}">Volver al panel</a>
 {% endblock %}

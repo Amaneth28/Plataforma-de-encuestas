@@ -1,0 +1,12 @@
+{% extends "encuestas/base.html" %}
+{% block title %}{% if object %}Editar{% else %}Crear{% endif %} registro - {{ recurso.nombre }}{% endblock %}
+{% block content %}
+<p class="text-secondary mb-1">{{ recurso.nombre }}</p>
+<h1>{% if object %}Editar registro{% else %}Crear registro{% endif %}</h1>
+<form method="post" class="mt-3">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button class="btn btn-primary" type="submit">Guardar</button>
+    <a class="btn btn-outline-secondary" href="{{ ruta_lista }}">Volver al listado</a>
+</form>
+{% endblock %}

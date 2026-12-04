@@ -1,0 +1,15 @@
+{% extends "encuestas/base.html" %}
+{% block title %}Confirmar eliminación - {{ recurso.nombre }}{% endblock %}
+{% block content %}
+<h1>Confirmar eliminación</h1>
+<p>¿Quieres eliminar «{{ object }}»?</p>
+{% if recurso.aviso_eliminacion %}
+<p class="alert alert-warning">{{ recurso.aviso_eliminacion }}</p>
+{% endif %}
+<form method="post">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    <button class="btn btn-danger" type="submit">Confirmar eliminación</button>
+    <a class="btn btn-outline-secondary" href="{% url nombre_detalle object.pk %}">Cancelar</a>
+</form>
+{% endblock %}
