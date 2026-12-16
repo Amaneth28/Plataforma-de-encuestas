@@ -1,0 +1,25 @@
+{% extends "encuestas/base.html" %}
+{% block title %}Grupos{% endblock %}
+{% block content %}
+<h1>Grupos</h1>
+{% if perms.auth.add_group %}
+<a class="btn btn-primary mb-3" href="{% url 'crear_grupo' %}">Crear grupo</a>
+{% endif %}
+<ul class="list-group">
+    {% for grupo, puede_administrar in filas %}
+    <li class="list-group-item d-flex flex-wrap justify-content-between gap-2">
+        <span>{{ grupo.name }}</span>
+        <div>
+            {% if puede_administrar and perms.auth.change_group %}
+            <a class="btn btn-sm btn-outline-primary" href="{% url 'editar_grupo' grupo.pk %}">Editar</a>
+            {% endif %}
+            {% if puede_administrar and perms.auth.delete_group %}
+            <a class="btn btn-sm btn-outline-danger" href="{% url 'eliminar_grupo' grupo.pk %}">Eliminar</a>
+            {% endif %}
+        </div>
+    </li>
+    {% empty %}
+    <li class="list-group-item">Aún no hay grupos.</li>
+    {% endfor %}
+</ul>
+{% endblock %}

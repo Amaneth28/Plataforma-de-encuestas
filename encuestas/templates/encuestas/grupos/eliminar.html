@@ -1,0 +1,11 @@
+{% extends "encuestas/base.html" %}
+{% block title %}Eliminar grupo{% endblock %}
+{% block content %}
+<h1>Eliminar grupo</h1>
+<p>¿Quieres eliminar el grupo <strong>{{ object.name }}</strong>?</p>
+<form method="post">
+    {% csrf_token %}
+    <button class="btn btn-danger" type="submit">Eliminar grupo</button>
+    <a class="btn btn-outline-secondary" href="{% if perms.auth.view_group %}{% url 'lista_grupos' %}{% else %}{% url 'inicio' %}{% endif %}">Cancelar</a>
+</form>
+{% endblock %}

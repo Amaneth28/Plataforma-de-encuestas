@@ -1,7 +1,6 @@
-from django.contrib.admin.views.decorators import staff_member_required
 from django.urls import path, include
 from rest_framework import routers
-from encuestas import views
+from encuestas import grupos, views
 from .gestion import CATEGORIAS, RECURSOS, rutas_recurso
 
 enrutador = routers.DefaultRouter()
@@ -17,17 +16,20 @@ enrutador.register(r'respuestas-opciones', views.VistaRespuestaOpcion)
 enrutador.register(r'invitaciones', views.VistaInvitacion)
 enrutador.register(r'auditorias', views.VistaAuditoria)
 
-proteger_gestion = staff_member_required(login_url="login")
-
 urlpatterns = [
-    path('gestion/', proteger_gestion(views.panel_gestion), name='gestion'),
+    path("encuestas/<int:pk>/responder/", views.responder_encuesta, name="responder_encuesta"),
+    path('gestion/', views.panel_gestion, name='gestion'),
+    path('gestion/grupos/', grupos.ListadoGrupos.as_view(), name='lista_grupos'),
+    path('gestion/grupos/crear/', grupos.CrearGrupo.as_view(), name='crear_grupo'),
+    path('gestion/grupos/<int:pk>/editar/', grupos.EditarGrupo.as_view(), name='editar_grupo'),
+    path('gestion/grupos/<int:pk>/eliminar/', grupos.EliminarGrupo.as_view(), name='eliminar_grupo'),
     path('registro/', views.registro, name='registro'),
     path('api/', include(enrutador.urls)),
-    path('categorias/', staff_member_required(views.VistaListaCategorias.as_view(), login_url='login'), name='lista_categorias'),
-    path('categorias/crear/', staff_member_required(views.VistaCrearCategoria.as_view(), login_url='login'), name='crear_categoria'),
-    path('categorias/<int:pk>/editar/', staff_member_required(views.VistaEditarCategoria.as_view(), login_url='login'), name='editar_categoria'),
-    path('categorias/<int:pk>/estado/', staff_member_required(views.VistaCambiarEstadoCategoria.as_view(), login_url='login'), name='cambiar_estado_categoria'),
+    path('categorias/', views.VistaListaCategorias.as_view(), name='lista_categorias'),
+    path('categorias/crear/', views.VistaCrearCategoria.as_view(), name='crear_categoria'),
+    path('categorias/<int:pk>/editar/', views.VistaEditarCategoria.as_view(), name='editar_categoria'),
+    path('categorias/<int:pk>/estado/', views.VistaCambiarEstadoCategoria.as_view(), name='cambiar_estado_categoria'),
 ]
 
 for recurso in (CATEGORIAS, *RECURSOS):
-    urlpatterns.extend(rutas_recurso(recurso, proteger_gestion))
+    urlpatterns.extend(rutas_recurso(recurso))

@@ -1,5 +1,26 @@
 from rest_framework import serializers
 
+from .acceso import administra, limitar_relacion
+
+
+class SerializerGestion(serializers.ModelSerializer):
+    def get_fields(self):
+        campos = super().get_fields()
+        vista = self.context.get("view")
+        if vista is None or administra(vista.request.user, vista.grupos):
+            return campos
+        for nombre, campo in campos.items():
+            if nombre == "creador":
+                campo.read_only = True
+                campo.required = False
+                campo.queryset = None
+            elif isinstance(campo, serializers.PrimaryKeyRelatedField) and campo.queryset is not None:
+                campo.queryset = limitar_relacion(campo.queryset, vista.request.user, vista.grupos)
+        if isinstance(self.instance, Encuesta) and self.instance.anonima:
+            campos["anonima"].read_only = True
+            campos["anonima"].required = False
+        return campos
+
 from .models import (
     PerfilUsuario,
     Categoria,
@@ -26,7 +47,7 @@ class CategoriaSerializer(serializers.ModelSerializer):
         fields = ('id', 'nombre', 'descripcion', 'activa')
 
 
-class EncuestaSerializer(serializers.ModelSerializer):
+class EncuestaSerializer(SerializerGestion):
     class Meta:
         model = Encuesta
         fields = (
@@ -36,7 +57,12 @@ class EncuestaSerializer(serializers.ModelSerializer):
         )
 
 
-class PreguntaSerializer(serializers.ModelSerializer):
+class PreguntaSerializer(SerializerGestion):
+    def validate_encuesta(self, encuesta):
+        if self.instance and self.instance.respuestas.exclude(participacion__encuesta=encuesta).exists():
+            raise serializers.ValidationError("La pregunta tiene respuestas de otra encuesta.")
+        return encuesta
+
     class Meta:
         model = Pregunta
         fields = (
@@ -45,7 +71,12 @@ class PreguntaSerializer(serializers.ModelSerializer):
         )
 
 
-class OpcionSerializer(serializers.ModelSerializer):
+class OpcionSerializer(SerializerGestion):
+    def validate_pregunta(self, pregunta):
+        if self.instance and self.instance.respuestas_seleccionadas.exclude(respuesta__pregunta=pregunta).exists():
+            raise serializers.ValidationError("La opción figura en respuestas de otra pregunta.")
+        return pregunta
+
     class Meta:
         model = Opcion
         fields = ('id', 'pregunta', 'texto', 'valor', 'orden')
@@ -77,7 +108,7 @@ class RespuestaOpcionSerializer(serializers.ModelSerializer):
         fields = ('id', 'respuesta', 'opcion')
 
 
-class InvitacionSerializer(serializers.ModelSerializer):
+class InvitacionSerializer(SerializerGestion):
     class Meta:
         model = Invitacion
         fields = (

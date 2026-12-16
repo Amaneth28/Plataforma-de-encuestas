@@ -9,10 +9,18 @@
     <dd class="col-sm-8">{{ valor|default_if_none:"—"|linebreaksbr }}</dd>
     {% endfor %}
 </dl>
+{% if completadas != None %}
+<p>Participaciones completadas: {{ completadas }}</p>
+{% endif %}
 <div class="d-flex flex-wrap gap-2">
+    {% if puede_responder %}
+    <a class="btn btn-primary" href="{% url 'responder_encuesta' object.pk %}">Responder encuesta</a>
+    {% endif %}
     <a class="btn btn-outline-secondary" href="{{ ruta_lista }}">Volver al listado</a>
     {% if nombre_editar %}
     <a class="btn btn-primary" href="{% url nombre_editar object.pk %}">Editar</a>
+    {% endif %}
+    {% if nombre_eliminar %}
     <a class="btn btn-outline-danger" href="{% url nombre_eliminar object.pk %}">Eliminar</a>
     {% endif %}
 </div>

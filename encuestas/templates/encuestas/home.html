@@ -6,6 +6,10 @@ Inicio - Plataforma de Encuestas
 
 {% block content %}
 
+{% if mensaje_bienvenida %}
+<div class="alert alert-success" role="status">{{ mensaje_bienvenida }}</div>
+{% endif %}
+
 <!-- Sección principal -->
 <section class="py-5">
 

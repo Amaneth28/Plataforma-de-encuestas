@@ -16,6 +16,8 @@
                     <a class="btn btn-sm btn-outline-primary" href="{% url nombre_detalle registro.pk %}">Ver detalle</a>
                     {% if nombre_editar %}
                     <a class="btn btn-sm btn-outline-secondary" href="{% url nombre_editar registro.pk %}">Editar</a>
+                    {% endif %}
+                    {% if nombre_eliminar %}
                     <a class="btn btn-sm btn-outline-danger" href="{% url nombre_eliminar registro.pk %}">Eliminar</a>
                     {% endif %}
                 </td>

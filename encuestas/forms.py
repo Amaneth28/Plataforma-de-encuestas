@@ -1,9 +1,71 @@
 from django import forms
 from django.contrib.auth import get_user_model
 from django.contrib.auth.forms import UserCreationForm
+from django.contrib.auth.models import Group, Permission
+from django.db import transaction
+
+from .acceso import ADMINISTRADORES, CREADORES, PARTICIPANTES
 
 from .models import (Categoria, Encuesta, Invitacion, Opcion, Participacion,
                      PerfilUsuario, Pregunta, Respuesta, RespuestaOpcion)
+
+
+GRUPOS_DE_ROL = {ADMINISTRADORES.casefold(), CREADORES.casefold(), PARTICIPANTES.casefold()}
+
+
+def codigo_permiso(permiso):
+    return f"{permiso.content_type.app_label}.{permiso.codename}"
+
+
+def puede_administrar_grupo(actor, grupo):
+    if actor.is_superuser:
+        return True
+    return grupo.name.casefold() not in GRUPOS_DE_ROL and actor.has_perms(
+        codigo_permiso(permiso) for permiso in grupo.permissions.all()
+    )
+
+
+class FormularioGrupo(forms.ModelForm):
+    permissions = forms.ModelMultipleChoiceField(
+        label="Permisos", queryset=Permission.objects.none(), required=False,
+        widget=forms.CheckboxSelectMultiple,
+    )
+    usuarios = forms.ModelMultipleChoiceField(
+        queryset=get_user_model().objects.order_by("username"), required=False,
+        widget=forms.CheckboxSelectMultiple,
+    )
+
+    class Meta:
+        model = Group
+        fields = ("name", "permissions")
+        labels = {"name": "Nombre"}
+
+    def __init__(self, *args, actor, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.actor = actor
+        permisos = Permission.objects.select_related("content_type")
+        if not actor.is_superuser:
+            propios = actor.get_all_permissions()
+            permisos = permisos.filter(pk__in=[
+                permiso.pk for permiso in permisos if codigo_permiso(permiso) in propios
+            ])
+        self.fields["permissions"].queryset = permisos
+        if self.instance.pk:
+            self.fields["usuarios"].initial = self.instance.user_set.all()
+
+    def clean_name(self):
+        nombre = self.cleaned_data["name"]
+        if not self.actor.is_superuser and nombre.casefold() in GRUPOS_DE_ROL:
+            raise forms.ValidationError("Este nombre está reservado para un rol de la plataforma.")
+        return nombre
+
+    def _save_m2m(self):
+        super()._save_m2m()
+        self.instance.user_set.set(self.cleaned_data["usuarios"])
+
+    @transaction.atomic
+    def save(self, commit=True):
+        return super().save(commit=commit)
 
 
 class FormularioCategoria(forms.ModelForm):

@@ -6,6 +6,9 @@ from django.urls import path, reverse
 from django.views.generic import CreateView, DeleteView, DetailView, ListView, UpdateView
 
 from . import forms, models
+from .acceso import administra, encuestas_disponibles, limitar_registros, limitar_relacion, puede_operar
+from .participar import puede_responder
+from .permissions import AccesoGestionMixin, permiso_modelo
 
 
 @dataclass(frozen=True)
@@ -61,25 +64,52 @@ RECURSOS = (
 )
 
 
-class GestionRecurso:
+class GestionRecurso(AccesoGestionMixin):
     recurso = None
 
     def get_queryset(self):
-        queryset = super().get_queryset()
+        queryset = limitar_registros(
+            super().get_queryset(), self.request.user, self.grupos, self.accion_permiso,
+        )
         return queryset.select_related(*self.recurso.relaciones) if self.recurso.relaciones else queryset
+
+    def get_form(self, form_class=None):
+        formulario = super().get_form(form_class)
+        usuario = self.request.user
+        if not administra(usuario, self.grupos):
+            if self.model is models.Encuesta:
+                formulario.fields.pop("creador")
+                formulario.instance.creador = usuario
+                if formulario.instance.pk and formulario.instance.anonima:
+                    formulario.fields["anonima"].disabled = True
+            for campo in formulario.fields.values():
+                if hasattr(campo, "queryset"):
+                    campo.queryset = limitar_relacion(campo.queryset, usuario, self.grupos)
+        return formulario
+
+    def permite_accion(self, accion):
+        usuario = self.request.user
+        return usuario.has_perm(permiso_modelo(self.model, accion)) and puede_operar(
+            usuario, self.grupos, self.model, accion,
+        )
 
     def get_context_data(self, **kwargs):
         contexto = super().get_context_data(**kwargs)
         recurso = self.recurso
         contexto["recurso"] = recurso
         contexto["ruta_lista"] = reverse(recurso.nombre_lista or f"lista_{recurso.slug}")
-        if recurso.formulario and recurso is not CATEGORIAS:
+        if (
+            recurso.formulario
+            and recurso is not CATEGORIAS
+            and self.permite_accion("add")
+        ):
             contexto["ruta_crear"] = reverse(f"crear_{recurso.slug}")
         contexto["nombre_detalle"] = f"detalle_{recurso.slug}"
-        if recurso.formulario:
+        if recurso.formulario and self.permite_accion("change"):
             contexto["nombre_editar"] = (
                 "editar_categoria" if recurso is CATEGORIAS else f"editar_{recurso.slug}"
             )
+        if recurso.formulario and self.permite_accion("delete"):
             contexto["nombre_eliminar"] = f"eliminar_{recurso.slug}"
         return contexto
 
@@ -107,19 +137,37 @@ class DetalleRecurso(GestionRecurso, DetailView):
             if isinstance(valor, bool):
                 valor = "Sí" if valor else "No"
             datos.append((campo.verbose_name, valor))
+        if self.model is models.Encuesta:
+            usuario = self.request.user
+            if self.object.creador_id == usuario.pk or administra(usuario, self.grupos):
+                contexto["completadas"] = self.object.participaciones.filter(completada=True).count()
+            contexto["puede_responder"] = (
+                puede_responder(usuario)
+                and encuestas_disponibles(usuario).filter(pk=self.object.pk).exists()
+                and not self.object.participaciones.filter(usuario=usuario, completada=True).exists()
+            )
+        for accion, variable in (("change", "nombre_editar"), ("delete", "nombre_eliminar")):
+            if variable in contexto and not limitar_registros(
+                self.model.objects.filter(pk=self.object.pk),
+                self.request.user, self.grupos, accion,
+            ).exists():
+                contexto.pop(variable)
         contexto["datos"] = datos
         return contexto
 
 
 class CrearRecurso(GestionRecurso, CreateView):
+    accion_permiso = "add"
     template_name = "encuestas/gestion/formulario.html"
 
 
 class EditarRecurso(GestionRecurso, UpdateView):
+    accion_permiso = "change"
     template_name = "encuestas/gestion/formulario.html"
 
 
 class EliminarRecurso(GestionRecurso, DeleteView):
+    accion_permiso = "delete"
     template_name = "encuestas/gestion/confirmar_eliminacion.html"
     http_method_names = ["get", "post", "head", "options"]
 
@@ -133,20 +181,20 @@ class EliminarRecurso(GestionRecurso, DeleteView):
             return self.form_invalid(form)
 
 
-def rutas_recurso(recurso, proteger):
+def rutas_recurso(recurso):
     opciones = {"recurso": recurso, "model": recurso.modelo}
     slug = recurso.slug
     rutas = [
-        path(f"{slug}/<int:pk>/", proteger(DetalleRecurso.as_view(**opciones)), name=f"detalle_{slug}"),
+        path(f"{slug}/<int:pk>/", DetalleRecurso.as_view(**opciones), name=f"detalle_{slug}"),
     ]
     if recurso is not CATEGORIAS:
-        rutas.append(path(f"{slug}/", proteger(ListaRecurso.as_view(**opciones)), name=f"lista_{slug}"))
+        rutas.append(path(f"{slug}/", ListaRecurso.as_view(**opciones), name=f"lista_{slug}"))
     if recurso.formulario:
-        rutas.append(path(f"{slug}/<int:pk>/eliminar/", proteger(EliminarRecurso.as_view(**opciones)), name=f"eliminar_{slug}"))
+        rutas.append(path(f"{slug}/<int:pk>/eliminar/", EliminarRecurso.as_view(**opciones), name=f"eliminar_{slug}"))
         if recurso is not CATEGORIAS:
             opciones_form = {**opciones, "form_class": recurso.formulario}
             rutas.extend((
-                path(f"{slug}/crear/", proteger(CrearRecurso.as_view(**opciones_form)), name=f"crear_{slug}"),
-                path(f"{slug}/<int:pk>/editar/", proteger(EditarRecurso.as_view(**opciones_form)), name=f"editar_{slug}"),
+                path(f"{slug}/crear/", CrearRecurso.as_view(**opciones_form), name=f"crear_{slug}"),
+                path(f"{slug}/<int:pk>/editar/", EditarRecurso.as_view(**opciones_form), name=f"editar_{slug}"),
             ))
     return rutas
